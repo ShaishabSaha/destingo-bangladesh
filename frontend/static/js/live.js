@@ -14,8 +14,10 @@
     if (!el || !window.bkoigl || !window.DG_BARIKOI_KEY) return;
     var pts = stops.filter(function (s) { return s.lat != null && s.lng != null; });
     var center = pts.length ? [pts[0].lng, pts[0].lat] : [90.4125, 23.8103];
+    var style = window.DG_BARIKOI_STYLE || "https://map.barikoi.com/styles/osm-liberty/style.json";
+    if (style.indexOf("key=") === -1) style += (style.indexOf("?") === -1 ? "?" : "&") + "key=" + encodeURIComponent(window.DG_BARIKOI_KEY);
     map = new bkoigl.Map({ container: el, center: center, zoom: 12,
-      style: window.DG_BARIKOI_STYLE || "https://map.barikoi.com/styles/osm-liberty/style.json",
+      style: style,
       accessToken: window.DG_BARIKOI_KEY });
     map.on("load", function () {
       if (!pts.length) return;
