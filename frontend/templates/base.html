@@ -8,10 +8,10 @@
   {% if BARIKOI_API_KEY %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bkoi-gl@4.0.0/dist/style/bkoi-gl.css">{% endif %}
   {% block head_extra %}{% endblock %}
 </head>
-<body>
-<header class="top">
+<body class="app-shell">
+<header class="top app-header">
   <a class="brand" href="{% url 'core:home' %}">DestinGo <span>Bangladesh</span></a>
-  <nav>
+  <nav class="app-nav">
     {% if user.is_authenticated %}
       {% if user.role == 'passenger' %}
         <a href="{% url 'tickets:scan' %}">Board</a>
@@ -41,11 +41,11 @@
     {% endif %}
   </nav>
 </header>
-<main class="wrap">
+<main class="wrap app-main">
   {% for message in messages %}<div class="msg {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
   {% block content %}{% endblock %}
 </main>
-<footer class="foot">DestinGo Bangladesh &middot; Live locations come only from drivers' devices; ETAs are estimates.</footer>
+<footer class="foot app-footer">DestinGo Bangladesh &middot; Live locations come only from drivers' devices; ETAs are estimates.</footer>
 {% block scripts %}{% endblock %}
 </body>
 </html>
