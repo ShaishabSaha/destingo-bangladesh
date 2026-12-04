@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load static %}{% block content %}
+<h1>Driver / conductor</h1>
+{% if not bus %}
+  <p class="note">You are not assigned to an active bus. Ask your company operator to assign you.</p>
+{% else %}
+  <div class="card"><b>{{ bus.bus_id }}</b> ({{ bus.plate_number }}) &middot; {{ bus.route|default:"No route set" }}</div>
+  <div class="card" id="share" data-api="{% url 'tracking:api_location' %}" data-csrf="{{ csrf_token }}">
+    <h2>Share live location</h2>
+    <p>Your phone's GPS is sent only while sharing is on. Your browser will ask permission (requires HTTPS).</p>
+    <button class="btn" id="toggle">Start sharing</button>
+    <p id="share-status" role="status">Not sharing.</p>
+  </div>
+  <div class="card" id="crowd" data-api="{% url 'tracking:api_crowd' %}" data-csrf="{{ csrf_token }}">
+    <h2>Crowd level</h2>
+    {% for value, label in levels %}<button class="btn small crowd-btn" data-level="{{ value }}">{{ label }}</button> {% endfor %}
+    <p id="crowd-status" role="status"></p>
+  </div>
+  <p><a href="{% url 'tickets:verify' %}">Verify a passenger's ticket</a></p>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if bus %}<script src="{% static 'js/driver.js' %}"></script>{% endif %}{% endblock %}

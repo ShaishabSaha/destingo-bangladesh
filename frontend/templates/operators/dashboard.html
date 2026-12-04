@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ company.name }}</h1>
+<p>Status: <span class="pill {{ company.status }}">{{ company.get_status_display }}</span>
+{% if company.status == 'pending' %}<br>An administrator is reviewing your registration. You can manage buses and routes once approved.{% endif %}
+{% if company.status == 'rejected' or company.status == 'suspended' %}<br>{{ company.rejection_reason }}{% endif %}</p>
+{% if company.is_approved %}
+<nav class="chips"><a href="{% url 'operators:stop_list' %}">Stops</a><a href="{% url 'operators:route_list' %}">Routes</a><a href="{% url 'operators:bus_list' %}">Buses</a><a href="{% url 'operators:drivers' %}">Drivers</a><a href="{% url 'operators:plan_list' %}">Pass plans</a><a href="{% url 'operators:tickets' %}">Tickets</a><a href="{% url 'feedback:company_list' %}">Complaints ({{ open_complaints }} open)</a><a href="{% url 'tickets:verify' %}">Verify ticket</a><a href="{% url 'reports:operator' %}">Reports</a></nav>
+<h2>Buses</h2>
+<table class="table"><thead><tr><th>Bus</th><th>Route</th><th>Location</th><th>Crowd</th><th>Update crowd</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.bus.bus_id }}<br><small>{{ r.bus.plate_number }}</small></td><td>{{ r.bus.route|default:"-" }}</td>
+<td><span class="pill {{ r.state.state }}">{{ r.state.label }}</span>{% if r.state.last_update %}<br><small>{{ r.state.age_seconds }}s ago</small>{% endif %}</td>
+<td>{% if r.crowd %}{{ r.crowd }}{% else %}Crowd information unavailable{% endif %}</td>
+<td><form method="post" action="{% url 'operators:bus_crowd' r.bus.pk %}" class="inline">{% csrf_token %}<select name="level">{% for v, l in levels %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select> <button class="btn small">Set</button></form></td>
+<td><a href="{% url 'operators:bus_qr' r.bus.pk %}">QR</a> &middot; <a href="{% url 'tracking:bus' r.bus.bus_id %}">Map</a></td></tr>
+{% empty %}<tr><td colspan="6">No buses yet. <a href="{% url 'operators:bus_create' %}">Add a bus</a></td></tr>{% endfor %}</tbody></table>
+<h2>Recent tickets</h2>
+<ul class="cards">{% for t in recent_tickets %}<li class="card">{{ t.reference }} &middot; {{ t.bus.bus_id }} &middot; {{ t.fare_total }} BDT &middot; {{ t.effective_status_label }}</li>{% empty %}<li class="card">No tickets yet.</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>Boarding QR for {{ bus.bus_id }}</h1>
+<section class="card"><div class="qr">{{ qr }}</div><p>Typed code (if camera scanning is unavailable): <b class="big">{{ bus.boarding_code }}</b></p><small>QR generated {{ bus.qr_rotated_at|date:"d M Y H:i" }}. Print and display inside the bus.</small></section>
+<form method="post">{% csrf_token %}<button class="btn danger" onclick="return confirm('Old printed QR codes will stop working. Continue?')">Generate new QR</button></form>
+{% endblock %}

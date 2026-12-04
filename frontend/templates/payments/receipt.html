@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Receipt</h1>
+<section class="card"><dl>
+<dt>Reference</dt><dd>{{ entry.reference }}</dd><dt>Date</dt><dd>{{ entry.created_at|date:"d M Y, H:i" }}</dd>
+<dt>Type</dt><dd>{{ entry.get_entry_type_display }} - {{ entry.get_reason_display }}</dd><dt>Amount</dt><dd>{{ entry.amount|taka }}</dd>
+{% if entry.payment %}<dt>Gateway payment</dt><dd>{{ entry.payment.reference }} ({{ entry.payment.get_status_display }})</dd>{% endif %}
+{% if entry.note %}<dt>Note</dt><dd>{{ entry.note }}</dd>{% endif %}
+</dl></section>
+<button class="btn small" onclick="window.print()">Print</button>
+{% endblock %}

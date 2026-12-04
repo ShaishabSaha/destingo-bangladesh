@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>Complaints about my company</h1>
+{% for c in items %}<section class="card"><h2>{{ c.subject }} <span class="pill">{{ c.get_status_display }}</span></h2><p>{{ c.message|linebreaksbr }}</p><small>From {{ c.user.display_name }} &middot; {{ c.created_at|date:"d M Y" }}</small><br><a class="btn small" href="{% url 'feedback:respond' c.pk %}">Respond / update status</a></section>
+{% empty %}<p>No complaints for your company.</p>{% endfor %}
+{% endblock %}

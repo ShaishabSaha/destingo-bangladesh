@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Hello, {{ user.display_name }}</h1>
+<div class="grid">
+  <section class="card"><h2>Wallet</h2><p class="big">{{ balance|taka }}</p><a class="btn small" href="{% url 'payments:wallet' %}">Open wallet</a></section>
+  <section class="card"><h2>Board a bus</h2><p>Scan the QR on the bus or enter its code.</p><a class="btn small" href="{% url 'tickets:scan' %}">Scan / enter code</a></section>
+</div>
+<h2>Recent tickets</h2>
+<ul class="cards">{% for t in tickets %}<li class="card"><a href="{% url 'tickets:detail' t.reference %}">{{ t.reference }}</a> &middot; {{ t.route.name }} &middot; {{ t.fare_total|taka }} &middot; {{ t.effective_status_label }}</li>{% empty %}<li class="card">No trips yet.</li>{% endfor %}</ul>
+<h2>Route passes</h2>
+<ul class="cards">{% for p in passes %}<li class="card"><a href="{% url 'passes:detail' p.pk %}">{{ p.route.name }}</a> &middot; {{ p.tokens_remaining }}/{{ p.tokens_total }} trips &middot; {{ p.status }}</li>{% empty %}<li class="card">No passes. <a href="{% url 'passes:plans' %}">Browse passes</a></li>{% endfor %}</ul>
+{% endblock %}

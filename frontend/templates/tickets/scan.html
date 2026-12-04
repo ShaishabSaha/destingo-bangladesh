@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load static %}{% block content %}
+<h1>Board a bus</h1>
+<div class="card"><h2>Scan QR code</h2>
+  <video id="cam" playsinline hidden class="cam"></video>
+  <button class="btn" id="start-scan">Open camera</button>
+  <p id="scan-status" role="status">Camera scanning needs HTTPS and a supported browser. You can always type the code below.</p>
+</div>
+<form class="card form" method="get" id="code-form"><h2>Or enter bus code</h2>
+  <input name="code" id="code" maxlength="64" placeholder="e.g. 7K3M9QXA" autocomplete="off" required>
+  <button class="btn">Continue</button></form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/scan.js' %}"></script>{% endblock %}

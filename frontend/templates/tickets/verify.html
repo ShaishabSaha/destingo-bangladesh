@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Verify ticket</h1>
+<form method="get" class="form" action="{% url 'tickets:verify' %}"><div class="field"><label>Ticket reference<input name="reference" value="{{ reference }}" placeholder="TKT-..." required></label></div><button class="btn">Look up</button></form>
+{% if problem %}<div class="msg error">{{ problem }}</div>{% endif %}
+{% if redeemed %}<div class="msg success">Ticket accepted and marked as used.</div>{% endif %}
+{% if ticket %}
+<section class="card"><p class="big">{{ ticket.reference }}</p>
+  <p><span class="pill {{ ticket.effective_status }}">{{ ticket.effective_status_label }}</span></p>
+  <p>{{ ticket.bus.bus_id }} &middot; {{ ticket.route.name }}<br>{{ ticket.boarding_stop.name }} &rarr; {{ ticket.destination_stop.name }}<br>{{ ticket.passengers }} passenger(s) &middot; issued {{ ticket.issued_at|date:"H:i" }}</p>
+  {% if ticket.effective_status == 'valid' %}
+  <form method="post" action="{% url 'tickets:verify_ref' ticket.reference %}">{% csrf_token %}<input type="hidden" name="action" value="redeem"><button class="btn">Accept &amp; mark used</button></form>{% endif %}
+</section>{% endif %}
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ complaint.subject }}</h1><p>{{ complaint.message|linebreaksbr }}</p>
+<form method="post" class="form">{% csrf_token %}{% include "_form.html" %}<button class="btn">Save</button></form>
+{% endblock %}

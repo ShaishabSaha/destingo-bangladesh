@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Route passes</h1><p>Wallet balance: <b>{{ balance|taka }}</b> &middot; <a href="{% url 'passes:mine' %}">My passes</a></p>
+{% for plan in plans %}
+<section class="card"><h2>{{ plan.name }}</h2><p>{{ plan.route.name }} ({{ plan.company.name }})<br>{{ plan.token_count }} trips &middot; valid {{ plan.validity_days }} days &middot; <b>{{ plan.price|taka }}</b></p>
+<form method="post" action="{% url 'passes:buy' plan.pk %}">{% csrf_token %}<input type="hidden" name="purchase_key" value="{{ purchase_key }}"><button class="btn small">Buy with wallet</button></form></section>
+{% empty %}<p class="note">No route passes are available right now.</p>{% endfor %}
+{% endblock %}

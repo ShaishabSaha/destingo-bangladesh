@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load dg static %}{% block content %}
+<h1>Bus search</h1>
+<form class="search" method="get"><label>From<input class="place-input" data-prefix="o" name="origin" value="{{ origin }}" autocomplete="off" required><div class="place-list" data-for="origin"></div><input type="hidden" name="olat"><input type="hidden" name="olng"></label><label>To<input class="place-input" data-prefix="d" name="destination" value="{{ destination }}" autocomplete="off" required><div class="place-list" data-for="destination"></div><input type="hidden" name="dlat"><input type="hidden" name="dlng"></label><button class="btn">Search</button></form>
+{% if searched %}
+  {% for t in trips %}
+    <section class="card">
+      <h2>{{ t.route.name }} <small>({{ t.route.code }} &middot; {{ t.route.company.name }})</small></h2>
+      <p>Board at <b>{{ t.boarding.stop.name }}</b>, get off at <b>{{ t.destination.stop.name }}</b> &middot; {{ t.hops }} stop{{ t.hops|pluralize }} &middot; Fare from <b>{{ t.fare|taka }}</b> per passenger</p>
+      {% for row in t.bus_rows %}
+        <div class="busrow">
+          <b>{{ row.bus.bus_id }}</b> ({{ row.bus.plate_number }})
+          <span class="pill {{ row.state.state }}">{{ row.state.label }}</span>
+          <span class="pill">{% if row.crowd %}{{ row.crowd }}{% else %}Crowd information unavailable{% endif %}</span>
+          {% if user.is_authenticated %}<a class="btn small" href="{% url 'tracking:bus' row.bus.bus_id %}?stop={{ t.boarding.stop.pk }}">Track &amp; ETA</a>
+          {% else %}<a href="{% url 'accounts:login' %}?next={% url 'tracking:bus' row.bus.bus_id %}">Log in to track</a>{% endif %}
+        </div>
+      {% empty %}
+        <p class="note">No active buses are registered on this route yet. ETA is unavailable.</p>
+      {% endfor %}
+    </section>
+  {% empty %}
+    <p class="note">No published routes match this trip. We only show routes that registered, approved bus companies have set up.</p>
+  {% endfor %}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if BARIKOI_API_KEY %}<script>window.DG_BARIKOI_KEY = "{{ BARIKOI_API_KEY|escapejs }}";</script><script src="https://cdn.jsdelivr.net/gh/barikoi/barikoi-js@b6f6295467c19177a7d8b73ad4db136905e7cad6/dist/barikoi.min.js?key:{{ BARIKOI_API_KEY|urlencode }}"></script>{% endif %}<script src="{% static 'js/search.js' %}"></script>{% endblock %}

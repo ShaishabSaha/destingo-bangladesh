@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Digital ticket</h1>
+<section class="card ticket {{ ticket.effective_status }}">
+  <p class="big">{{ ticket.reference }}</p>
+  <p><span class="pill {{ ticket.effective_status }}">{{ ticket.effective_status_label }}</span></p>
+  <dl>
+    <dt>Bus</dt><dd>{{ ticket.bus.bus_id }} ({{ ticket.bus.plate_number }})</dd>
+    <dt>Route</dt><dd>{{ ticket.route.name }}</dd>
+    <dt>From &rarr; To</dt><dd>{{ ticket.boarding_stop.name }} &rarr; {{ ticket.destination_stop.name }}</dd>
+    <dt>Passengers</dt><dd>{{ ticket.passengers }}</dd>
+    <dt>Fare</dt><dd>{% if ticket.payment_method == 'route_pass' %}{{ ticket.passengers }} pass token(s) (fare value {{ ticket.fare_total|taka }}){% else %}{{ ticket.fare_total|taka }}{% endif %}</dd>
+    <dt>Payment</dt><dd>{{ ticket.get_payment_method_display }}</dd>
+    <dt>Issued</dt><dd>{{ ticket.issued_at|date:"d M Y, H:i" }}</dd>
+    <dt>Valid until</dt><dd>{{ ticket.expires_at|date:"d M Y, H:i" }}</dd>
+  </dl>
+  <div class="qr" aria-label="Ticket QR code">{{ qr }}</div>
+  <p class="note">Show this to the conductor. A ticket can be used once.</p>
+</section>
+{% if ticket.ledger_entry %}<a href="{% url 'payments:receipt' ticket.ledger_entry.reference %}">View payment receipt</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Platform overview</h1>
+<p><a class="btn small" href="{% url 'admin:index' %}">Open admin panel</a> {% if pending_companies %}<b>{{ pending_companies }} compan{{ pending_companies|pluralize:"y,ies" }} awaiting approval</b>{% endif %}</p>
+<form method="get" class="search"><label>From<input type="date" name="from" value="{{ start|date:'Y-m-d' }}"></label><label>To<input type="date" name="to" value="{{ end|date:'Y-m-d' }}"></label><button class="btn small">Apply</button></form>
+<div class="grid">
+<section class="card"><h2>Records</h2><p>Passengers {{ counts.passengers }} &middot; Operators {{ counts.operators }}<br>Buses {{ counts.buses }} &middot; Routes {{ counts.routes }}<br>Open complaints {{ open_complaints }}</p></section>
+<section class="card"><h2>Tickets in period</h2><p>{{ ticket_totals.count }} tickets &middot; fare value {{ ticket_totals.revenue|default:0|taka }}</p></section>
+</div>
+<h2>By company</h2><table class="table"><tr><th>Company</th><th>Tickets</th><th>Fare value</th></tr>{% for r in by_company %}<tr><td>{{ r.bus__company__name }}</td><td>{{ r.count }}</td><td>{{ r.revenue|taka }}</td></tr>{% empty %}<tr><td colspan="3">No data.</td></tr>{% endfor %}</table>
+<h2>Payments by status (all time)</h2><table class="table"><tr><th>Status</th><th>Count</th><th>Amount</th></tr>{% for r in payments_by_status %}<tr><td>{{ r.status }}</td><td>{{ r.n }}</td><td>{{ r.total|taka }}</td></tr>{% empty %}<tr><td colspan="3">No payments.</td></tr>{% endfor %}</table>
+<h2>Wallet ledger totals</h2><table class="table"><tr><th>Type</th><th>Total</th></tr>{% for r in ledger_totals %}<tr><td>{{ r.entry_type }}</td><td>{{ r.total|taka }}</td></tr>{% empty %}<tr><td colspan="2">No entries.</td></tr>{% endfor %}</table>
+{% endblock %}

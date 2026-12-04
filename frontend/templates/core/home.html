@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<section class="hero">
+  <h1>Find your local bus</h1>
+  <p>Search routes and fares from our registered bus companies. Live location and ETA appear only when a bus is actually sharing its GPS.</p>
+  <form class="search" method="get" action="{% url 'transport:results' %}" id="search-form">
+    <label>From<input class="place-input" data-prefix="o" name="origin" placeholder="Starting point" autocomplete="off" required><div class="place-list" data-for="origin"></div></label>
+    <label>To<input class="place-input" data-prefix="d" name="destination" placeholder="Destination" autocomplete="off" required><div class="place-list" data-for="destination"></div></label>
+    <input type="hidden" name="olat"><input type="hidden" name="olng"><input type="hidden" name="dlat"><input type="hidden" name="dlng">
+    <button class="btn" type="submit">Search buses</button>
+  </form>
+  {% if not BARIKOI_API_KEY %}<p class="note">Place suggestions are off (Barikoi API key not configured). Type a stop or area name.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}{% if BARIKOI_API_KEY %}
+<script>window.DG_BARIKOI_KEY = "{{ BARIKOI_API_KEY|escapejs }}";</script>
+<script src="https://cdn.jsdelivr.net/gh/barikoi/barikoi-js@b6f6295467c19177a7d8b73ad4db136905e7cad6/dist/barikoi.min.js?key:{{ BARIKOI_API_KEY|urlencode }}"></script>
+{% endif %}<script src="{% static 'js/search.js' %}"></script>{% endblock %}

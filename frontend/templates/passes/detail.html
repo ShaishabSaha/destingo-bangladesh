@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Pass #{{ rp.pk }}</h1>
+<section class="card"><p>{{ rp.route.name }} &middot; {{ rp.plan.name }}</p><p class="big">{{ rp.tokens_remaining }} of {{ rp.tokens_total }} trips left</p><p>Status: {{ rp.status }} &middot; Paid {{ rp.price_paid|taka }} on {{ rp.purchased_at|date:"d M Y" }} &middot; Expires {{ rp.expires_at|date:"d M Y" }}</p>
+<a href="{% url 'payments:receipt' rp.ledger_entry.reference %}">Purchase receipt</a></section>
+<h2>Token history</h2>
+<ul class="cards">{% for r in redemptions %}<li class="card">{{ r.created_at|date:"d M Y H:i" }} &middot; {{ r.tokens_used }} token(s) &middot; <a href="{% url 'tickets:detail' r.ticket.reference %}">{{ r.ticket.reference }}</a></li>{% empty %}<li class="card">No trips taken with this pass yet.</li>{% endfor %}</ul>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<h1>My profile</h1><p>Username: <b>{{ user.username }}</b> &middot; Role: {{ user.get_role_display }}</p>
+<form method="post" class="form">{% csrf_token %}{% include "_form.html" %}<button class="btn">Save</button></form>
+{% endblock %}

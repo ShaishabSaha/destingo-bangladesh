@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<h1>Drivers / conductors</h1><p><a class="btn small" href="{% url 'operators:driver_create' %}">Add driver</a></p>
+<table class="table"><thead><tr><th>Username</th><th>Name</th><th>Phone</th><th>Bus</th><th>Active</th><th></th></tr></thead><tbody>
+{% for d in items %}<tr><td>{{ d.username }}</td><td>{{ d.display_name }}</td><td>{{ d.phone }}</td><td>{{ d.assigned_bus|default:"-" }}</td><td>{{ d.is_active|yesno:"Yes,No" }}</td>
+<td><form method="post" action="{% url 'operators:driver_toggle' d.pk %}">{% csrf_token %}<button class="link">{% if d.is_active %}Deactivate{% else %}Reactivate{% endif %}</button></form></td></tr>
+{% empty %}<tr><td colspan="6">No drivers yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Company report</h1>
+<form method="get" class="search"><label>From<input type="date" name="from" value="{{ start|date:'Y-m-d' }}"></label><label>To<input type="date" name="to" value="{{ end|date:'Y-m-d' }}"></label><button class="btn small">Apply</button></form>
+<section class="card"><p>Tickets: <b>{{ totals.count }}</b> &middot; Passengers: <b>{{ totals.passengers|default:0 }}</b> &middot; Fare value: <b>{{ totals.revenue|default:0|taka }}</b></p><small>Fare value includes trips paid by route pass (their value was prepaid).</small></section>
+<h2>By route</h2><table class="table"><tr><th>Route</th><th>Tickets</th><th>Passengers</th><th>Fare value</th></tr>{% for r in by_route %}<tr><td>{{ r.route__name }} ({{ r.route__code }})</td><td>{{ r.count }}</td><td>{{ r.passengers }}</td><td>{{ r.revenue|taka }}</td></tr>{% empty %}<tr><td colspan="4">No data for this period.</td></tr>{% endfor %}</table>
+<h2>By day</h2><table class="table"><tr><th>Date</th><th>Tickets</th><th>Fare value</th></tr>{% for r in by_day %}<tr><td>{{ r.day }}</td><td>{{ r.count }}</td><td>{{ r.revenue|taka }}</td></tr>{% empty %}<tr><td colspan="3">No data.</td></tr>{% endfor %}</table>
+<h2>By payment method</h2><table class="table"><tr><th>Method</th><th>Tickets</th><th>Fare value</th></tr>{% for r in by_method %}<tr><td>{{ r.payment_method }}</td><td>{{ r.count }}</td><td>{{ r.revenue|taka }}</td></tr>{% empty %}<tr><td colspan="3">No data.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Travel history</h1>
+<table class="table"><thead><tr><th>Date</th><th>Route</th><th>Stops</th><th>Fare</th><th>Payment</th><th>Reference</th><th>Status</th></tr></thead><tbody>
+{% for t in tickets %}<tr><td>{{ t.issued_at|date:"d M Y H:i" }}</td><td>{{ t.route.name }} ({{ t.bus.bus_id }})</td><td>{{ t.boarding_stop.name }} &rarr; {{ t.destination_stop.name }}</td><td>{{ t.fare_total|taka }}</td><td>{{ t.get_payment_method_display }}</td><td><a href="{% url 'tickets:detail' t.reference %}">{{ t.reference }}</a>{% if t.ledger_entry %} &middot; <a href="{% url 'payments:receipt' t.ledger_entry.reference %}">receipt</a>{% endif %}</td><td>{{ t.effective_status_label }}</td></tr>
+{% empty %}<tr><td colspan="7">No trips yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="form">{% csrf_token %}{% include "_form.html" %}<button class="btn">Create account</button></form>
+{% endblock %}

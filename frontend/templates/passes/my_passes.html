@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1>My route passes</h1>
+<table class="table"><thead><tr><th>Route</th><th>Tokens left</th><th>Status</th><th>Purchased</th><th>Expires</th></tr></thead><tbody>
+{% for p in passes %}<tr><td><a href="{% url 'passes:detail' p.pk %}">{{ p.route.name }}</a></td><td>{{ p.tokens_remaining }} / {{ p.tokens_total }}</td><td>{{ p.status }}</td><td>{{ p.purchased_at|date:"d M Y" }}</td><td>{{ p.expires_at|date:"d M Y" }}</td></tr>
+{% empty %}<tr><td colspan="5">You have no passes.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

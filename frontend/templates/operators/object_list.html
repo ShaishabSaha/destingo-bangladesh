@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>{{ title }}</h1><p><a class="btn small" href="{% url create_url %}">Add new</a> <a href="{% url 'operators:dashboard' %}">Dashboard</a></p>
+<table class="table"><thead><tr>{% for h, a in columns %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for obj in object_list %}<tr>{% for h, a in columns %}<td>{{ obj|attr:a|default_if_none:"-" }}</td>{% endfor %}
+<td><a href="{% url edit_url obj.pk %}">Edit</a>{% if title == "Routes" %} &middot; <a href="{% url 'operators:route_stops' obj.pk %}">Stops &amp; fare</a>{% endif %}{% if title == "Buses" %} &middot; <a href="{% url 'operators:bus_qr' obj.pk %}">QR</a>{% endif %} &middot; <a href="{% url delete_url obj.pk %}">Delete</a></td></tr>
+{% empty %}<tr><td colspan="{{ columns|length|add:1 }}">Nothing here yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

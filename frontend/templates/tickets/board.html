@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Board {{ bus.bus_id }}</h1>
+<p>{{ bus.company.name }} &middot; Route {{ bus.route.name }}</p>
+<form method="post" class="form">{% csrf_token %}
+  <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+  <div class="field"><label>Boarding stop<select name="boarding_stop">{% for rs in route_stops %}<option value="{{ rs.stop.pk }}">{{ rs.order }}. {{ rs.stop.name }}</option>{% endfor %}</select></label></div>
+  <div class="field"><label>Destination<select name="destination_stop">{% for rs in route_stops %}<option value="{{ rs.stop.pk }}" {% if forloop.last %}selected{% endif %}>{{ rs.order }}. {{ rs.stop.name }}</option>{% endfor %}</select></label></div>
+  <div class="field"><label>Passengers<input type="number" name="passengers" value="1" min="1" max="{{ max_passengers }}"></label></div>
+  <div class="field"><label>Pay with
+    <select name="method">
+      <option value="wallet">Wallet (balance {{ balance|taka }})</option>
+      {% if passes %}<option value="route_pass">Route pass (1 token per passenger)</option>{% endif %}
+    </select></label></div>
+  {% if passes %}<div class="field"><label>Route pass<select name="pass_id">{% for p in passes %}<option value="{{ p.pk }}">Pass #{{ p.pk }} - {{ p.tokens_remaining }} trips left</option>{% endfor %}</select></label></div>{% endif %}
+  <p class="note">The fare is calculated by the server from the stops you choose. Boarding must come before the destination.</p>
+  <button class="btn">Pay and get ticket</button>
+</form>
+{% endblock %}

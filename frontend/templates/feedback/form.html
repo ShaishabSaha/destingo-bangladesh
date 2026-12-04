@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>Complaint or feedback</h1>
+<form method="post" class="form">{% csrf_token %}{% include "_form.html" %}<button class="btn">Send</button></form>
+<p><a href="{% url 'feedback:mine' %}">My messages</a></p>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>My complaints and feedback</h1>
+{% for c in items %}<section class="card"><h2>{{ c.subject }} <span class="pill">{{ c.get_status_display }}</span></h2><p>{{ c.message|linebreaksbr }}</p>{% if c.response %}<p><b>Response:</b> {{ c.response|linebreaksbr }}</p>{% endif %}<small>{{ c.created_at|date:"d M Y" }}{% if c.company %} &middot; {{ c.company.name }}{% endif %}</small></section>
+{% empty %}<p>Nothing submitted yet.</p>{% endfor %}
+{% endblock %}

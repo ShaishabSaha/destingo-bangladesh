@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load dg %}{% block content %}
+<h1>Tickets and transactions</h1>
+<table class="table"><thead><tr><th>Issued</th><th>Reference</th><th>Bus</th><th>Route</th><th>Stops</th><th>Pax</th><th>Fare</th><th>Payment</th><th>Ledger ref</th><th>Status</th></tr></thead><tbody>
+{% for t in items %}<tr><td>{{ t.issued_at|date:"d M H:i" }}</td><td>{{ t.reference }}</td><td>{{ t.bus.bus_id }}</td><td>{{ t.route.code }}</td><td>{{ t.boarding_stop.name }} &rarr; {{ t.destination_stop.name }}</td><td>{{ t.passengers }}</td><td>{{ t.fare_total|taka }}</td><td>{{ t.get_payment_method_display }}</td><td>{{ t.ledger_entry.reference|default:"-"|truncatechars:20 }}</td><td>{{ t.effective_status_label }}</td></tr>
+{% empty %}<tr><td colspan="10">No tickets yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

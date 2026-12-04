@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ route.name }} <small>({{ route.code }})</small></h1>
+{% if problems %}<div class="msg warning">Not publishable yet: {{ problems|join:" " }}</div>{% endif %}
+<p>Published: <b>{{ route.is_published|yesno:"Yes,No" }}</b> &middot; <a href="{% url 'operators:route_edit' route.pk %}">Edit route / publish</a></p>
+<h2>Stops in order</h2>
+<table class="table"><thead><tr><th>#</th><th>Stop</th><th>Coordinates</th><th></th></tr></thead><tbody>
+{% for rs in route_stops %}<tr><td>{{ rs.order }}</td><td>{{ rs.stop.name }}</td><td>{% if rs.stop.has_coordinates %}{{ rs.stop.latitude }}, {{ rs.stop.longitude }}{% else %}-{% endif %}</td>
+<td><form method="post" action="{% url 'operators:route_stop_remove' route.pk rs.pk %}">{% csrf_token %}<button class="link">Remove</button></form></td></tr>
+{% empty %}<tr><td colspan="4">No stops yet.</td></tr>{% endfor %}</tbody></table>
+<form method="post" class="form card"><h3>Add stop</h3>{% csrf_token %}{% include "_form.html" with form=stop_form %}<p><small>Create stops first under <a href="{% url 'operators:stop_list' %}">Stops</a>. Position 1 is the start of the route.</small></p><button class="btn small" name="add_stop">Add to route</button></form>
+<form method="post" class="form card"><h3>Fare rule</h3>{% csrf_token %}{% include "_form.html" with form=fare_form %}<button class="btn small" name="save_fare">Save fare</button></form>
+{% endblock %}

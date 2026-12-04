@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>Log in</h1>
+<form method="post" class="form">{% csrf_token %}{% include "_form.html" %}<button class="btn">Log in</button></form>
+<p>New here? <a href="{% url 'accounts:register' %}">Create a passenger account</a> or <a href="{% url 'accounts:register_operator' %}">register a bus company</a>.</p>
+{% endblock %}

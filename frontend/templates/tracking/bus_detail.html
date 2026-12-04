@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load static %}{% block content %}
+<h1>Bus {{ bus.bus_id }} <small>{{ bus.plate_number }}</small></h1>
+<p>{{ bus.company.name }}{% if bus.route %} &middot; Route {{ bus.route.name }}{% endif %}</p>
+<div class="card" id="status" data-bus="{{ bus.bus_id }}" data-api="{% url 'tracking:api_bus' bus.bus_id %}" data-eta="{% url 'tracking:api_eta' bus.bus_id %}">
+  <p><span id="state-pill" class="pill">Loading...</span> <span id="age"></span></p>
+  <p id="crowd">Crowd information unavailable</p>
+  <p>ETA to
+    <select id="stop-select">{% for rs in stops %}<option value="{{ rs.stop.pk }}" {% if selected_stop == rs.stop.pk|stringformat:"s" %}selected{% endif %}>{{ rs.order }}. {{ rs.stop.name }}</option>{% endfor %}</select>
+  </p>
+  <p id="eta">ETA unavailable</p>
+</div>
+{% if BARIKOI_API_KEY %}<div id="map" class="map" aria-label="Live bus map"></div>
+{% else %}<p class="note">Map unavailable: Barikoi API key is not configured. Status above still reflects real data.</p>{% endif %}
+<h2>Stops in order</h2>
+<ol>{% for rs in stops %}<li>{{ rs.stop.name }}{% if not rs.stop.has_coordinates %} <small>(no coordinates)</small>{% endif %}</li>{% empty %}<li>No route assigned.</li>{% endfor %}</ol>
+<a class="btn" href="{% url 'tickets:scan' %}">Board this bus</a>
+{{ stop_json|json_script:"stops-data" }}
+{% endblock %}
+{% block scripts %}
+{% if BARIKOI_API_KEY %}<script>window.DG_BARIKOI_KEY = "{{ BARIKOI_API_KEY|escapejs }}"; window.DG_BARIKOI_STYLE = "{{ BARIKOI_MAP_STYLE|escapejs }}";</script>
+<script src="https://cdn.jsdelivr.net/npm/bkoi-gl@4.0.0/dist/bkoi-gl.js"></script>{% endif %}
+<script src="{% static 'js/live.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1>Notifications</h1>
+{% if items %}<form method="post" action="{% url 'core:notifications_read' %}">{% csrf_token %}<button class="btn small">Mark all read</button></form>{% endif %}
+<ul class="cards">{% for n in items %}<li class="card {% if not n.read_at %}unread{% endif %}"><strong>{{ n.title }}</strong><p>{{ n.message }}</p><small>{{ n.created_at|date:"d M Y, H:i" }}</small></li>
+{% empty %}<li class="card">No notifications yet.</li>{% endfor %}</ul>
+{% endblock %}
