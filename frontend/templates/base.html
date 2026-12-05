@@ -2,50 +2,80 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6e4f">
   <title>{% block title %}DestinGo Bangladesh{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% if BARIKOI_API_KEY %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bkoi-gl@4.0.0/dist/style/bkoi-gl.css">{% endif %}
   {% block head_extra %}{% endblock %}
 </head>
-<body class="app-shell">
-<header class="top app-header">
-  <a class="brand" href="{% url 'core:home' %}">DestinGo <span>Bangladesh</span></a>
-  <nav class="app-nav">
+<body class="{% if user.is_authenticated %}has-tabs{% endif %}">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5"/><path d="M16 14h.01"/></symbol>
+    <symbol id="i-pass" viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2a2 2 0 0 1 0-6V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 11v2M13 17v2"/></symbol>
+    <symbol id="i-trips" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></symbol>
+    <symbol id="i-bus" viewBox="0 0 24 24"><path d="M5 17h14V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M5 12h14M8 20v-3M16 20v-3M8.5 14.5h.01M15.5 14.5h.01"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  </defs>
+</svg>
+{% with ns=request.resolver_match.namespace path=request.path %}
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="{% url 'core:home' %}">DestinGo <span>Bangladesh</span></a>
     {% if user.is_authenticated %}
+    <nav class="tabs" aria-label="Main">
       {% if user.role == 'passenger' %}
-        <a href="{% url 'tickets:scan' %}">Board</a>
-        <a href="{% url 'payments:wallet' %}">Wallet</a>
-        <a href="{% url 'passes:plans' %}">Passes</a>
-        <a href="{% url 'tickets:history' %}">Trips</a>
-        <a href="{% url 'feedback:new' %}">Feedback</a>
+        {% url 'tickets:scan' as u %}<a href="{{ u }}" {% if path == u or ns == 'tickets' and request.resolver_match.url_name == 'board' %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg><span class="lbl">Board</span></a>
+        <a href="{% url 'payments:wallet' %}" {% if ns == 'payments' %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><span class="lbl">Wallet</span></a>
+        <a href="{% url 'passes:plans' %}" {% if ns == 'passes' %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-pass"/></svg><span class="lbl">Passes</span></a>
+        {% url 'tickets:history' as u %}<a href="{{ u }}" {% if path == u %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-trips"/></svg><span class="lbl">Trips</span></a>
+        <a href="{% url 'feedback:new' %}" {% if ns == 'feedback' %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span class="lbl">Feedback</span></a>
       {% elif user.role == 'operator' %}
-        <a href="{% url 'operators:dashboard' %}">Dashboard</a>
-        <a href="{% url 'operators:route_list' %}">Routes</a>
-        <a href="{% url 'operators:bus_list' %}">Buses</a>
-        <a href="{% url 'operators:tickets' %}">Tickets</a>
-        <a href="{% url 'reports:operator' %}">Reports</a>
+        {% url 'operators:dashboard' as u %}<a href="{{ u }}" {% if path == u %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span class="lbl">Dashboard</span></a>
+        {% url 'operators:route_list' as u %}<a href="{{ u }}" {% if path == u %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg><span class="lbl">Routes</span></a>
+        {% url 'operators:bus_list' as u %}<a href="{{ u }}" {% if path == u %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-bus"/></svg><span class="lbl">Buses</span></a>
+        {% url 'operators:tickets' as u %}<a href="{{ u }}" {% if path == u %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg><span class="lbl">Tickets</span></a>
+        {% url 'reports:operator' as u %}<a href="{{ u }}" {% if path == u %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span class="lbl">Reports</span></a>
       {% elif user.role == 'driver' %}
-        <a href="{% url 'tracking:driver' %}">My bus</a>
-        <a href="{% url 'tickets:verify' %}">Verify ticket</a>
+        {% url 'tracking:driver' as u %}<a href="{{ u }}" {% if path == u %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span class="lbl">My bus</span></a>
+        {% url 'tickets:verify' as u %}<a href="{{ u }}" {% if path == u %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl">Verify ticket</span></a>
       {% elif user.role == 'admin' %}
-        <a href="{% url 'reports:admin' %}">Overview</a>
+        {% url 'reports:admin' as u %}<a href="{{ u }}" {% if path == u %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl">Overview</span></a>
       {% endif %}
-      <a href="{% url 'core:notifications' %}">Alerts{% if unread_notifications %} <b class="badge">{{ unread_notifications }}</b>{% endif %}</a>
-      <a href="{% url 'accounts:profile' %}">{{ user.display_name }}</a>
-      <form method="post" action="{% url 'accounts:logout' %}" class="inline">{% csrf_token %}<button class="link">Log out</button></form>
+    </nav>
+    <div class="acct">
+      <a class="icon-link" href="{% url 'core:notifications' %}" {% if ns == 'core' and request.resolver_match.url_name == 'notifications' %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Alerts</span>{% if unread_notifications %} <b class="badge">{{ unread_notifications }}</b>{% endif %}</a>
+      <a class="icon-link profile" title="{{ user.display_name }}" href="{% url 'accounts:profile' %}" {% if ns == 'accounts' and request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span class="lbl">{{ user.display_name }}</span></a>
+      <form method="post" action="{% url 'accounts:logout' %}" class="inline">{% csrf_token %}<button class="link icon-link" title="Log out"><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg><span class="lbl">Log out</span></button></form>
+    </div>
     {% else %}
+    <nav class="acct guest" aria-label="Account">
       <a href="{% url 'accounts:login' %}">Log in</a>
-      <a href="{% url 'accounts:register' %}">Register</a>
+      <a class="cta" href="{% url 'accounts:register' %}">Register</a>
       <a href="{% url 'accounts:register_operator' %}">For bus companies</a>
+    </nav>
     {% endif %}
-  </nav>
+  </div>
 </header>
-<main class="wrap app-main">
+{% endwith %}
+<main class="wrap">
   {% for message in messages %}<div class="msg {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
   {% block content %}{% endblock %}
 </main>
-<footer class="foot app-footer">DestinGo Bangladesh &middot; Live locations come only from drivers' devices; ETAs are estimates.</footer>
+<footer class="foot">DestinGo Bangladesh &middot; Live locations come only from drivers' devices; ETAs are estimates.</footer>
+<script src="{% static 'js/ui.js' %}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
